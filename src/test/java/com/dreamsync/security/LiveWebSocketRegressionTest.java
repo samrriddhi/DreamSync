@@ -6,7 +6,8 @@ import com.dreamsync.enums.Role;
 import com.dreamsync.repository.*;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.SpringBootConfiguration;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.web.socket.WebSocketHttpHeaders;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration;
 import org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration;
@@ -26,7 +27,7 @@ import static org.mockito.Mockito.*;
     webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
     properties = {"jwt.secret=test-only-signing-key-0123456789-abcdef", "jwt.expiration=60000"})
 class LiveWebSocketRegressionTest {
-    @SpringBootConfiguration
+    @TestConfiguration
     @EnableAutoConfiguration(exclude = {DataSourceAutoConfiguration.class, HibernateJpaAutoConfiguration.class})
     @Import({WebSocketConfig.class, WebSocketAuthenticationInterceptor.class,
         SecurityConfig.class, JwtAuthenticationFilter.class, JwtService.class})
@@ -47,7 +48,7 @@ class LiveWebSocketRegressionTest {
         headers.add("Authorization", "Bearer " + jwt.generateToken(user.getEmail()));
         try {
             StompSession session = client.connectAsync("ws://localhost:" + port + "/ws-native",
-                null, headers, new StompSessionHandlerAdapter() {}).get(10, TimeUnit.SECONDS);
+                new WebSocketHttpHeaders(), headers, new StompSessionHandlerAdapter() {}).get(10, TimeUnit.SECONDS);
             try {
                 assertTrue(session.isConnected());
                 verify(users, atLeastOnce()).findByEmail(user.getEmail());
