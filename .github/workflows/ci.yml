@@ -25,6 +25,9 @@ jobs:
       - name: Install dependencies
         working-directory: frontend
         run: npm ci
+      - name: Test frontend
+        working-directory: frontend
+        run: npm test
       - name: Build frontend
         working-directory: frontend
         run: npm run build
@@ -44,4 +47,14 @@ jobs:
           java-version: '25'
           cache: maven
       - name: Run backend tests
-        run: bash ./mvnw -B test
+        run: bash ./mvnw -B verify
+      - name: Upload backend test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-test-reports
+          path: |
+            target/surefire-reports/
+            target/failsafe-reports/
+            target/site/jacoco/
+
