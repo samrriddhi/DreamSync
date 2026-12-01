@@ -1,0 +1,36 @@
+name: PostgreSQL integration
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+permissions:
+  contents: read
+jobs:
+  postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: dreamsync_test
+          POSTGRES_USER: dreamsync_test
+          POSTGRES_PASSWORD: ci-test-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U dreamsync_test -d dreamsync_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - name: Run PostgreSQL persistence tests
+        env:
+          RUN_POSTGRES_TESTS: 'true'
+        run: bash ./mvnw -B -Dtest=PostgresPersistenceTest test
